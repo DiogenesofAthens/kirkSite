@@ -25,6 +25,8 @@ const nextConfig = {
         destination: "https://portkey-one.vercel.app/demo?provider=openai",
         permanent: false,
       },
+      // Kirk's private fantasy-football board (a claude.ai artifact; owner-only, so the link alone shows nothing).
+      { source: "/pffl", destination: "https://claude.ai/artifact/8yp8GWGGbYHCAP4mptrt9H", permanent: false },
       { source: "/my-expertise", destination: "/about", permanent: true },
       { source: "/recommendations", destination: "/about", permanent: true },
       ...RETIRED_POSTS.map((slug) => ({ source: `/portfolio/${slug}`, destination: "/portfolio", permanent: true })),
