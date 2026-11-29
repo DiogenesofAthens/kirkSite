@@ -1,10 +1,8 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/site-meta"
 import { LINKS } from "@/lib/projects"
 
-export const metadata: Metadata = {
-  title: "Resume",
-  openGraph: { title: "Resume — Kirk Wessman", url: "/resume" },
-}
+export const metadata: Metadata = pageMetadata("Resume", "/resume")
 
 type Role = {
   title: string

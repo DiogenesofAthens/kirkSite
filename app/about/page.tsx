@@ -1,12 +1,10 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/site-meta"
 import Image from "next/image"
 import Link from "next/link"
 import { LINKS } from "@/lib/projects"
 
-export const metadata: Metadata = {
-  title: "About",
-  openGraph: { title: "About — Kirk Wessman", url: "/about" },
-}
+export const metadata: Metadata = pageMetadata("About", "/about")
 
 export default function About() {
   return (

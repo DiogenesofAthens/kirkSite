@@ -1,13 +1,11 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/site-meta"
 import { ProjectList } from "@/components/project-list"
 import { PostList } from "@/components/post-list"
 import { PROJECTS } from "@/lib/projects"
 import { getPosts } from "@/lib/writing"
 
-export const metadata: Metadata = {
-  title: "Portfolio",
-  openGraph: { title: "Portfolio — Kirk Wessman", url: "/portfolio" },
-}
+export const metadata: Metadata = pageMetadata("Portfolio", "/portfolio")
 
 export default function Portfolio() {
   const posts = getPosts()
