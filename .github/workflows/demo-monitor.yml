@@ -2,22 +2,29 @@ name: Demo health monitor
 
 on:
   schedule:
-    # Nightly at 10:00 UTC (6am ET)
+    # Nightly at 10:00 UTC (6am ET). GitHub often starts scheduled runs hours late.
     - cron: "0 10 * * *"
   workflow_dispatch:
+    inputs:
+      force_failure:
+        description: "Add a synthetic failure to test that the alert email arrives"
+        type: boolean
+        default: false
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Check demo URLs
         run: node scripts/check-demos.mjs
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: kwessman@gmail.com
+          FORCE_FAILURE: ${{ inputs.force_failure && '1' || '' }}

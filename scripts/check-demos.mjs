@@ -1,56 +1,94 @@
 #!/usr/bin/env node
 /**
- * Demo URL health monitor.
+ * Portfolio health monitor.
  *
- * Checks each project's live demo URL (and key API health endpoints) and
- * sends an email alert when any of them returns a non-2xx response or
- * fails to connect. Exits 1 on any failure so CI schedulers (GitHub
- * Actions) also flag the run.
+ * Checks what a visitor actually depends on, not just status codes: every page in
+ * kirkwessman.com's sitemap, the share image, each project's live URL (with a
+ * content check), ResourXe's real query, StatTrack's data, the fareTrader snapshot,
+ * PortKey's evals, and whether the two remaining signup forms are configured.
+ * Emails an alert when anything fails and exits 1 so the GitHub Actions run goes red.
  *
- * Alert transport — first available wins:
- *   1. Resend  — set RESEND_API_KEY (+ optional ALERT_TO, default kwessman@gmail.com)
- *   2. SMTP    — set SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS / ALERT_TO
+ * Alert transport, first available wins:
+ *   1. Resend: RESEND_API_KEY (+ optional ALERT_TO, default kwessman@gmail.com)
+ *   2. SMTP:   SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS / ALERT_TO (needs nodemailer)
+ * If a check fails and no transport is configured, the run fails with an explicit error.
  *
- * Run manually:
- *   node scripts/check-demos.mjs
+ * FORCE_FAILURE=1 adds a synthetic failure, to prove the alert email arrives.
  *
+ * Run manually:  node scripts/check-demos.mjs
  * Runs nightly via .github/workflows/demo-monitor.yml
  */
 
-const DEMOS = [
-  { name: "kirkwessman.com",          url: "https://kirkwessman.com" },
-  { name: "StatTrack",                url: "https://stattrack-sandy.vercel.app/" },
-  { name: "fareTrader",               url: "https://fare-trader.vercel.app/" },
-  { name: "ResourXe",                 url: "https://resourxe.vercel.app/" },
-  { name: "ResourXe API",             url: "https://resourxe.vercel.app/api/health" },
-  { name: "Save the State",           url: "https://save-the-state.vercel.app/" },
-  { name: "Save the State API",       url: "https://save-the-state.vercel.app/api/health" },
-  { name: "PortKey",                  url: "https://portkey-one.vercel.app/" },
-  { name: "re-open.us",               url: "https://reopen.us" },
-  { name: "Prince of Mulberry",       url: "https://www.princeofmulberry.com/" },
+const TIMEOUT_MS = 20_000
+const SITE = "https://kirkwessman.com"
+
+// Live URLs. `expect` must appear in the response body, so a 200 that renders an error page still fails.
+const PAGES = [
+  { name: "StatTrack", url: "https://stattrack-sandy.vercel.app/", expect: "StatTrack" },
+  { name: "fareTrader", url: "https://fare-trader.vercel.app/", expect: "fareTrader" },
+  { name: "ResourXe", url: "https://resourxe.vercel.app/", expect: "ResourXe" },
+  { name: "Save the State", url: "https://save-the-state.vercel.app/", expect: "<div id=\"root\">" },
+  { name: "PortKey", url: "https://portkey-one.vercel.app/", expect: "PortKey" },
+  { name: "PortKey evals", url: "https://portkey-one.vercel.app/evals", expect: "gate" },
+  { name: "PortKey demo gate", url: "https://portkey-one.vercel.app/demo?provider=openai", expect: "access code" },
+  { name: "re-open.us", url: "https://www.reopen.us/", expect: "<html" },
+  { name: "Prince of Mulberry", url: "https://www.princeofmulberry.com/", expect: "Prince of Mulberry" },
 ]
 
-const TIMEOUT_MS = 15_000
+// JSON endpoints. `check` gets the parsed body and returns an error string, or null when healthy.
+const JSON_CHECKS = [
+  {
+    name: "Save the State API",
+    url: "https://save-the-state.vercel.app/api/health",
+    check: (b) => (b?.status === "ok" ? null : `status is ${JSON.stringify(b?.status)}`),
+  },
+  {
+    name: "ResourXe config",
+    url: "https://resourxe.vercel.app/api/health",
+    check: (b) =>
+      b?.vast_configured === false || b?.watttime_configured === false
+        ? `missing credentials (vast ${b.vast_configured}, watttime ${b.watttime_configured})`
+        : null,
+  },
+  {
+    name: "ResourXe live query",
+    url: "https://resourxe.vercel.app/api/query",
+    method: "POST",
+    body: { providers: ["vast"], limit: 1 },
+    timeout: 90_000,
+    check: (b) => (Array.isArray(b?.results) && b.results.length > 0 ? null : "query returned no results"),
+  },
+  {
+    name: "StatTrack data",
+    url: "https://stattrack-sandy.vercel.app/data/scoring-leaders.json",
+    check: (b) => ((Array.isArray(b) ? b.length : Object.keys(b ?? {}).length) > 0 ? null : "data file is empty"),
+  },
+  {
+    name: "re-open.us signup configured",
+    url: "https://www.reopen.us/api/health",
+    check: (b) => (b?.subscribe?.configured === true ? null : "RESEND_API_KEY is not set on the reopen project"),
+  },
+  {
+    name: "Prince of Mulberry signup configured",
+    url: "https://www.princeofmulberry.com/api/health",
+    check: (b) => (b?.subscribe?.configured === true ? null : "the Resend key is not set on the pmp project"),
+  },
+]
 
-// Lead-capture endpoints: POSTing an invalid email must return 400.
-// Proves the route exists, the handler runs, and validation works —
-// without sending any real email.
-const LEAD_ENDPOINTS = [
-  { name: "PortKey waitlist API",        url: "https://portkey-one.vercel.app/api/waitlist" },
-  { name: "fareTrader lead API",         url: "https://fare-trader.vercel.app/api/lead" },
-  { name: "ResourXe lead API",           url: "https://resourxe.vercel.app/api/lead" },
-  { name: "Save the State leads API",    url: "https://save-the-state.vercel.app/api/leads" },
-  { name: "re-open.us subscribe API",    url: "https://www.reopen.us/api/subscribe" },
-  { name: "PMP subscribe API",           url: "https://www.princeofmulberry.com/api/subscribe" },
+// Signup endpoints that remain: POSTing an invalid email must return 400.
+// Proves the route exists and validates without sending any email.
+const SIGNUP_ENDPOINTS = [
+  { name: "re-open.us subscribe API", url: "https://www.reopen.us/api/subscribe" },
+  { name: "Prince of Mulberry subscribe API", url: "https://www.princeofmulberry.com/api/subscribe" },
 ]
 
 const SNAPSHOT_URL = "https://fare-trader.vercel.app/data.json"
-const SNAPSHOT_MAX_AGE_H = 26   // scanner runs every 6h; >26h means 4+ missed runs
-const MAX_TRIGGER_RATE = 0.9    // a scan where ~everything is a bargain is a broken scan
+const SNAPSHOT_MAX_AGE_H = 26 // GitHub runs the scan roughly every 11h; >26h means two missed runs
+const MAX_TRIGGER_RATE = 0.9 // a scan where ~everything is a bargain is a broken scan
 
-async function fetchWithTimeout(url, options = {}) {
+async function fetchWithTimeout(url, options = {}, timeout = TIMEOUT_MS) {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => controller.abort(), timeout)
   try {
     return await fetch(url, { ...options, signal: controller.signal, redirect: "follow" })
   } finally {
@@ -58,7 +96,45 @@ async function fetchWithTimeout(url, options = {}) {
   }
 }
 
-async function checkLeadEndpoint(name, url) {
+const reasonOf = (err, timeout = TIMEOUT_MS) =>
+  err.name === "AbortError" ? `Timed out after ${timeout / 1000}s` : err.message
+
+async function checkPage({ name, url, expect }) {
+  try {
+    const res = await fetchWithTimeout(url)
+    if (!res.ok) return { name, url, ok: false, reason: `HTTP ${res.status} ${res.statusText}` }
+    if (expect && !(await res.text()).includes(expect)) {
+      return { name, url, ok: false, reason: `Page loaded but doesn't contain "${expect}"` }
+    }
+    return { name, url, ok: true }
+  } catch (err) {
+    return { name, url, ok: false, reason: reasonOf(err) }
+  }
+}
+
+async function checkJson({ name, url, method = "GET", body, timeout = TIMEOUT_MS, check }) {
+  try {
+    const res = await fetchWithTimeout(
+      url,
+      body ? { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { method },
+      timeout,
+    )
+    const text = await res.text()
+    if (!res.ok) return { name, url, ok: false, reason: `HTTP ${res.status}: ${text.slice(0, 160)}` }
+    let parsed
+    try {
+      parsed = JSON.parse(text)
+    } catch {
+      return { name, url, ok: false, reason: "Response is not JSON" }
+    }
+    const problem = check(parsed)
+    return problem ? { name, url, ok: false, reason: problem } : { name, url, ok: true }
+  } catch (err) {
+    return { name, url, ok: false, reason: reasonOf(err, timeout) }
+  }
+}
+
+async function checkSignupEndpoint({ name, url }) {
   try {
     const res = await fetchWithTimeout(url, {
       method: "POST",
@@ -70,9 +146,38 @@ async function checkLeadEndpoint(name, url) {
     }
     return { name, url, ok: true }
   } catch (err) {
-    const reason = err.name === "AbortError" ? `Timed out after ${TIMEOUT_MS / 1000}s` : err.message
-    return { name, url, ok: false, reason }
+    return { name, url, ok: false, reason: reasonOf(err) }
   }
+}
+
+/** Every page in kirkwessman.com's sitemap, plus the home page content and the share image. */
+async function checkSite() {
+  const results = []
+  results.push(await checkPage({ name: "kirkwessman.com", url: SITE, expect: "Kirk Wessman" }))
+  try {
+    const res = await fetchWithTimeout(`${SITE}/opengraph-image`)
+    const type = res.headers.get("content-type") || ""
+    results.push(
+      res.ok && type.startsWith("image/")
+        ? { name: "kirkwessman.com share image", url: res.url, ok: true }
+        : { name: "kirkwessman.com share image", url: res.url, ok: false, reason: `HTTP ${res.status} ${type}` },
+    )
+  } catch (err) {
+    results.push({ name: "kirkwessman.com share image", url: `${SITE}/opengraph-image`, ok: false, reason: reasonOf(err) })
+  }
+  try {
+    const res = await fetchWithTimeout(`${SITE}/sitemap.xml`)
+    if (!res.ok) throw new Error(`sitemap HTTP ${res.status}`)
+    const locs = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+    if (locs.length === 0) throw new Error("sitemap lists no pages")
+    const pages = await Promise.all(locs.map((url) => checkPage({ name: `kirkwessman.com ${new URL(url).pathname}`, url })))
+    const bad = pages.filter((p) => !p.ok)
+    if (bad.length) results.push(...bad)
+    else results.push({ name: `kirkwessman.com sitemap (${locs.length} pages)`, url: `${SITE}/sitemap.xml`, ok: true })
+  } catch (err) {
+    results.push({ name: "kirkwessman.com sitemap", url: `${SITE}/sitemap.xml`, ok: false, reason: reasonOf(err) })
+  }
+  return results
 }
 
 async function checkFareSnapshot() {
@@ -85,47 +190,31 @@ async function checkFareSnapshot() {
 
     const ageH = (Date.now() - new Date(snap.generated_at).getTime()) / 3_600_000
     if (!Number.isFinite(ageH) || ageH > SNAPSHOT_MAX_AGE_H) {
-      return { name, url, ok: false, reason: `Snapshot is stale (${ageH.toFixed(1)}h old, max ${SNAPSHOT_MAX_AGE_H}h) — is the fare-scan workflow running?` }
+      return { name, url, ok: false, reason: `Snapshot is stale (${ageH.toFixed(1)}h old, max ${SNAPSHOT_MAX_AGE_H}h). Is the fare-scan workflow running?` }
     }
 
-    const lastScan = (snap.scan_log || []).find(s => s.dates_checked > 0)
+    const lastScan = (snap.scan_log || []).find((s) => s.dates_checked > 0)
     if (lastScan) {
       const rate = lastScan.trigger_count / lastScan.dates_checked
       if (rate > MAX_TRIGGER_RATE) {
-        return { name, url, ok: false, reason: `Implausible scan data: ${(rate * 100).toFixed(0)}% of dates triggered — scraper is likely recording wrong-cabin prices` }
+        return { name, url, ok: false, reason: `Implausible scan data: ${(rate * 100).toFixed(0)}% of dates triggered. The scraper is likely recording wrong-cabin prices.` }
       }
     }
     return { name, url, ok: true }
   } catch (err) {
-    const reason = err.name === "AbortError" ? `Timed out after ${TIMEOUT_MS / 1000}s` : err.message
-    return { name, url, ok: false, reason }
-  }
-}
-
-async function checkUrl(name, url) {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
-  try {
-    const res = await fetch(url, { signal: controller.signal, redirect: "follow" })
-    clearTimeout(timer)
-    if (!res.ok) {
-      return { name, url, ok: false, reason: `HTTP ${res.status} ${res.statusText}` }
-    }
-    return { name, url, ok: true }
-  } catch (err) {
-    clearTimeout(timer)
-    const reason = err.name === "AbortError" ? `Timed out after ${TIMEOUT_MS / 1000}s` : err.message
-    return { name, url, ok: false, reason }
+    return { name, url, ok: false, reason: reasonOf(err) }
   }
 }
 
 function buildAlertBody(failures) {
-  const lines = failures.map(f => `• ${f.name}: ${f.reason}\n  ${f.url}`).join("\n\n")
+  const lines = failures.map((f) => `• ${f.name}: ${f.reason}\n  ${f.url}`).join("\n\n")
   return {
     subject: `[kirkwessman.com] ${failures.length} health check${failures.length > 1 ? "s" : ""} failing`,
     text: `The following health check${failures.length > 1 ? "s are" : " is"} failing:\n\n${lines}\n\nChecked at ${new Date().toISOString()}`,
   }
 }
+
+const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])
 
 async function sendViaResend(failures) {
   const apiKey = process.env.RESEND_API_KEY
@@ -140,7 +229,8 @@ async function sendViaResend(failures) {
       from: "Demo Monitor <onboarding@resend.dev>",
       to,
       subject,
-      html: `<pre style="font-family:monospace;">${text}</pre>`,
+      text,
+      html: `<pre style="font-family:monospace;white-space:pre-wrap;">${escapeHtml(text)}</pre>`,
     }),
   })
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`)
@@ -169,32 +259,46 @@ async function sendViaSmtp(failures) {
 async function sendAlert(failures) {
   if (await sendViaResend(failures)) return
   if (await sendViaSmtp(failures)) return
-  console.error("No alert transport configured (set RESEND_API_KEY or SMTP_* env vars) — skipping email alert.")
+  throw new Error("No alert transport configured (set the RESEND_API_KEY secret or SMTP_* env vars). Failures were NOT emailed.")
 }
 
 async function main() {
-  const total = DEMOS.length + LEAD_ENDPOINTS.length + 1
-  console.log(`[${new Date().toISOString()}] Running ${total} health checks...`)
-  const results = await Promise.all([
-    ...DEMOS.map(d => checkUrl(d.name, d.url)),
-    ...LEAD_ENDPOINTS.map(e => checkLeadEndpoint(e.name, e.url)),
-    checkFareSnapshot(),
-  ])
+  console.log(`[${new Date().toISOString()}] Running health checks...`)
+  const results = (
+    await Promise.all([
+      checkSite(),
+      ...PAGES.map(checkPage),
+      ...JSON_CHECKS.map(checkJson),
+      ...SIGNUP_ENDPOINTS.map(checkSignupEndpoint),
+      checkFareSnapshot(),
+    ])
+  ).flat()
+
+  if (process.env.FORCE_FAILURE === "1") {
+    results.push({ name: "Forced test failure", url: "(workflow_dispatch)", ok: false, reason: "Requested with FORCE_FAILURE=1 to test that alert emails arrive." })
+  }
 
   for (const r of results) {
     console.log(`  ${r.ok ? "✓" : "✗"} ${r.name}${r.ok ? "" : ` — ${r.reason}`}`)
   }
 
-  const failures = results.filter(r => !r.ok)
+  const failures = results.filter((r) => !r.ok)
   if (failures.length > 0) {
-    console.log(`\n${failures.length} failure(s) detected. Sending alert...`)
-    await sendAlert(failures)
+    console.log(`\n${failures.length} failure(s) of ${results.length} checks. Sending alert...`)
+    try {
+      await sendAlert(failures)
+    } catch (err) {
+      console.error(`::error::${err.message}`)
+    }
     process.exit(1)
   }
-  console.log("\nAll demos healthy.")
+  if (!process.env.RESEND_API_KEY && !process.env.SMTP_HOST && process.env.GITHUB_ACTIONS) {
+    console.log("::warning::No alert transport configured. A future failure would not be emailed.")
+  }
+  console.log(`\nAll ${results.length} checks healthy.`)
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error("Monitor crashed:", err)
   process.exit(1)
 })
