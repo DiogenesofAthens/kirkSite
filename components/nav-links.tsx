@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
-export function NavLinks({ hasWriting }: { hasWriting: boolean }) {
+export function NavLinks({ hasWriting, className }: { hasWriting: boolean; className?: string }) {
   const pathname = usePathname()
 
   const items = [
@@ -15,7 +15,7 @@ export function NavLinks({ hasWriting }: { hasWriting: boolean }) {
   ]
 
   return (
-    <div className="flex min-w-0 items-center gap-3 overflow-x-auto [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden">
+    <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-1", className)}>
       {items.map((item) => {
         const active = item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`))
         return (
