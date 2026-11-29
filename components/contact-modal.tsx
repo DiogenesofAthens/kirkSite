@@ -86,19 +86,26 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
           <p className="text-base leading-relaxed text-body">{message}</p>
         ) : (
           <form action={handleSubmit} className="space-y-4">
-            <Input name="name" placeholder="Name" aria-label="Name" required className="rounded-sm text-sm" />
+            {/* Honeypot: hidden from people and screen readers; bots that fill every field get filtered on the server. */}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <label htmlFor="contact-website">Website</label>
+              <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
+            <Input name="name" placeholder="Name" aria-label="Name" required maxLength={100} className="rounded-sm text-sm" />
             <Input
               name="email"
               type="email"
               placeholder="Email"
               aria-label="Email"
               required
+              maxLength={200}
               className="rounded-sm text-sm"
             />
             <Input
               name="company"
               placeholder="Company (optional)"
               aria-label="Company"
+              maxLength={120}
               className="rounded-sm text-sm"
             />
             <Textarea
@@ -106,6 +113,7 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
               placeholder="Message"
               aria-label="Message"
               required
+              maxLength={5000}
               rows={4}
               className="rounded-sm text-sm"
             />
