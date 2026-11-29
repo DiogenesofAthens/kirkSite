@@ -61,7 +61,7 @@ export const PROJECTS: Project[] = [
     name: "ResourXe",
     status: "Live",
     since: "May 2026",
-    stack: "Python, Flask · Vast.ai and WattTime APIs",
+    stack: "Python, FastAPI · Vast.ai and WattTime APIs",
     line: "Routes GPU workloads to the cheapest compute, the greenest, or a blend.",
     group: "projects",
     featured: true,
