@@ -21,6 +21,11 @@ I'm a customer-facing solutions engineer. I spent the last seven-plus years at C
 - [re-open.us](https://kirkwessman.com/projects/reopen) (live): Civic engagement landing page challenging political apathy and calling for renewed democratic participation.
 - [Prince of Mulberry](https://kirkwessman.com/projects/pmp) (live): Coming soon page for a Nolita-based film production company.
 
+## Writing
+
+- [The vicissitudes of agent building](https://kirkwessman.com/writing/ai-agent-mortgage-work)
+- [Layered eval of model providers against a mortgage lending use case](https://kirkwessman.com/writing/provider-swap-layered-eval)
+
 ## Elsewhere
 
 - GitHub: https://github.com/DiogenesofAthens
