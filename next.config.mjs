@@ -46,6 +46,10 @@ const nextConfig = {
       { source: "/my-expertise", destination: "/about", permanent: true },
       { source: "/recommendations", destination: "/about", permanent: true },
       ...RETIRED_POSTS.map((slug) => ({ source: `/portfolio/${slug}`, destination: "/portfolio", permanent: true })),
+      ...PROJECT_SLUGS.map((slug) => ({ source: `/portfolio/${slug}`, destination: `/projects/${slug}`, permanent: true })),
+      { source: "/projects", destination: "/portfolio", permanent: true },
+      // :path* also matches /blog itself.
+      { source: "/blog/:path*", destination: "/writing", permanent: true },
       { source: "/resources/:path*", destination: "/portfolio", permanent: true },
       { source: "/tools/:path*", destination: "/portfolio", permanent: true },
       { source: "/arcade", destination: "/", permanent: true },
