@@ -40,7 +40,11 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/" },
   authors: [{ name: "Kirk Wessman", url: "https://kirkwessman.com" }],
-  icons: { icon: { url: "/images/favicon.svg", type: "image/svg+xml" } },
+  // Listing icons here turns off Next's automatic tags for app/ icon files, so the apple icon is named too.
+  icons: {
+    icon: { url: "/images/favicon.svg", type: "image/svg+xml" },
+    apple: { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+  },
   openGraph: {
     title,
     description,
