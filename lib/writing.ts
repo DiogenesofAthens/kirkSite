@@ -73,9 +73,18 @@ function parseTiles(raw?: string) {
     .slice(0, 4)
 }
 
-/** Full-width tables that scroll sideways on narrow screens instead of widening the page */
+/**
+ * Full-width tables that scroll sideways on narrow screens instead of widening the page.
+ * Each wrapper is a focusable, named region so keyboard users can scroll it with the arrow keys.
+ */
 function wrapTables(html: string) {
-  return html.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, "</table></div>")
+  let n = 0
+  return html
+    .replace(/<table>/g, () => {
+      n += 1
+      return `<div class="table-wrap" tabindex="0" role="region" aria-label="Table ${n}, scrolls sideways"><table>`
+    })
+    .replace(/<\/table>/g, "</table></div>")
 }
 
 export function getPosts(): Post[] {

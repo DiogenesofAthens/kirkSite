@@ -152,6 +152,9 @@
   .prose-body .table-wrap {
     @apply max-w-full overflow-x-auto;
   }
+  .prose-body .table-wrap:focus-visible {
+    @apply outline outline-2 outline-offset-4 outline-ring;
+  }
   .prose-body table {
     @apply w-full border-collapse text-[15px];
   }
