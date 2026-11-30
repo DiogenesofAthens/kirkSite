@@ -128,7 +128,16 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
           </div>
 
           {status !== "sent" && (
-            <form ref={formRef} action={handleSubmit} className="space-y-4">
+            <form
+              ref={formRef}
+              // onSubmit, not action: React resets a form after its action runs, which would
+              // wipe what the visitor typed when the captcha is wrong or the send fails.
+              onSubmit={(e) => {
+                e.preventDefault()
+                handleSubmit(new FormData(e.currentTarget))
+              }}
+              className="space-y-4"
+            >
               {/* Honeypot: hidden from people and screen readers; bots that fill every field get filtered on the server. */}
               <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
                 <label htmlFor="contact-website">Website</label>
