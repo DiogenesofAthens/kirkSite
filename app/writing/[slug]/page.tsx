@@ -13,7 +13,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const post = getPost(slug)
-  if (!post) return {}
+  // Resolves the 404's own metadata (title, no canonical) instead of the home page's.
+  if (!post) notFound()
   return {
     title: post.title,
     description: post.description || undefined,

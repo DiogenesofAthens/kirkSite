@@ -13,7 +13,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const project = getProject(slug)
-  if (!project) return {}
+  // Resolves the 404's own metadata (title, no canonical) instead of the home page's.
+  if (!project) notFound()
   const title = `${project.name} — Kirk Wessman`
   return {
     title: project.name,
