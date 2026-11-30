@@ -12,6 +12,7 @@ export function pageMetadata(name: string, path: string): Metadata {
   const title = `${name} — Kirk Wessman`
   return {
     title: name,
+    alternates: { canonical: path },
     openGraph: { title, url: path, siteName: "Kirk Wessman", type: "website", images: [SITE_OG_IMAGE] },
     twitter: { card: "summary_large_image", title, images: [SITE_OG_IMAGE.url] },
   }

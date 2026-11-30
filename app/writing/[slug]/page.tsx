@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.description || undefined,
+    alternates: { canonical: `/writing/${post.slug}` },
     openGraph: {
       title: post.title,
       description: post.description || undefined,

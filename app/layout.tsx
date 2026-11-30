@@ -38,6 +38,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://kirkwessman.com"),
   title: { default: title, template: "%s — Kirk Wessman" },
   description,
+  alternates: { canonical: "/" },
   authors: [{ name: "Kirk Wessman", url: "https://kirkwessman.com" }],
   icons: { icon: { url: "/images/favicon.svg", type: "image/svg+xml" } },
   openGraph: {

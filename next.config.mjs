@@ -16,8 +16,24 @@ const RETIRED_POSTS = [
   "vibe-coding-with-claude",
 ]
 
+/** Current project slugs (lib/projects.ts). Each page used to live under /portfolio/<slug>. */
+const PROJECT_SLUGS = ["portkey", "faretrader", "resourxe", "savethestate", "stattrack", "reopen", "pmp"]
+
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "X-Frame-Options", value: "DENY" },
+  // Framing only. A script policy would also need to allow next-themes' and the JSON-LD's inline scripts.
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+]
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }]
+  },
   async redirects() {
     return [
       {
