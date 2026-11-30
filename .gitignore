@@ -34,3 +34,6 @@ kirkSite-site-copy*.docx
 # OS files and local logs
 .DS_Store
 *.log
+
+# Word docs (Kirk's essay drafts live at the repo root)
+*.docx
