@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation"
 import { OG_SIZE, ogCard } from "@/lib/og"
 import { PROJECTS, getProject } from "@/lib/projects"
 
@@ -12,11 +13,12 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const project = getProject(slug)
+  if (!project) notFound()
   return ogCard({
     eyebrow: "kirkwessman.com · Projects",
-    title: project?.name ?? "Kirk Wessman",
-    subtitle: project?.line,
+    title: project.name,
+    subtitle: project.line,
     footerLeft: "Kirk Wessman",
-    footerRight: project ? `${project.status} · since ${project.since}` : undefined,
+    footerRight: `${project.status} · since ${project.since}`,
   })
 }

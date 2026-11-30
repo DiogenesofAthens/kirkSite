@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache"
 import { ImageResponse } from "next/og"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -31,9 +32,10 @@ export async function ogCard(card: Card) {
   })
 }
 
-// Cached so each card renders once, at build time where possible.
+// Cached so each card renders once, at build time where possible. "max" matches the immutable response above.
 async function renderCard({ eyebrow, title, subtitle, footerLeft, footerRight, theme = "light", tiles = [] }: Card): Promise<Uint8Array> {
   "use cache"
+  cacheLife("max")
   const c = THEMES[theme]
   const hasTiles = tiles.length > 0
   const serif = readFileSync(join(process.cwd(), "assets/fonts/PlayfairDisplay-Regular.ttf"))
