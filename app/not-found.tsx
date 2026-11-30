@@ -1,4 +1,8 @@
+import type { Metadata } from "next"
 import Link from "next/link"
+
+// The root title template appends the site name. No canonical: a 404 shouldn't point at the home page.
+export const metadata: Metadata = { title: "Not found", alternates: { canonical: null } }
 
 export default function NotFound() {
   return (
