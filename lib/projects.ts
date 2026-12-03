@@ -87,7 +87,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "stattrack",
     name: "StatTrack",
-    status: "Intermittent",
+    status: "Static snapshot",
     since: "April 2026",
     stack: "Next.js, FastAPI, nba_api",
     line: "NBA analytics, from raw API to interactive dashboard.",

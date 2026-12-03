@@ -17,7 +17,7 @@ I'm a customer-facing solutions engineer. I spent the last seven-plus years at C
 - [fareTrader](https://kirkwessman.com/projects/faretrader) (demo, sample data): An agent that watches Delta first-class fares and books the drop.
 - [ResourXe](https://kirkwessman.com/projects/resourxe) (live): Routes GPU workloads to the cheapest compute, the greenest, or a blend.
 - [Save the State](https://kirkwessman.com/projects/savethestate) (demo): Land covenants on-chain, verifiable without a central authority.
-- [StatTrack](https://kirkwessman.com/projects/stattrack) (intermittent): NBA analytics, from raw API to interactive dashboard.
+- [StatTrack](https://kirkwessman.com/projects/stattrack) (static snapshot): NBA analytics, from raw API to interactive dashboard.
 - [re-open.us](https://kirkwessman.com/projects/reopen) (live): Civic engagement landing page challenging political apathy and calling for renewed democratic participation.
 - [Prince of Mulberry](https://kirkwessman.com/projects/pmp) (live): Coming soon page for a Nolita-based film production company.
 

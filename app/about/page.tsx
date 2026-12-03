@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import { pageMetadata } from "@/lib/site-meta"
 import Image from "next/image"
 import Link from "next/link"
-import { LINKS } from "@/lib/projects"
 
 export const metadata: Metadata = pageMetadata("About", "/about")
 
@@ -50,19 +49,22 @@ export default function About() {
       </div>
 
       <aside className="my-8 max-w-[40rem] border-l-2 border-foreground py-0.5 pl-5">
-        <p className="label mb-2">Now · Sep 2026</p>
+        <p className="label mb-2">Now · Dec 2026</p>
         <p className="text-[17px] leading-[1.7] text-body sm:text-lg">
-          I’ve taken one of them,{" "}
+          I’ve written up two builds:{" "}
+          <Link href="/writing/provider-swap-layered-eval" className="link">
+            what my eval harness caught and missed
+          </Link>{" "}
+          across three model providers, and{" "}
+          <Link href="/writing/ai-agent-mortgage-work" className="link">
+            an agent built from scratch
+          </Link>{" "}
+          for back-office mortgage work. Lately I’ve turned to{" "}
           <Link href="/projects/portkey" className="link">
             PortKey
           </Link>
-          , swapped out the underlying model provider three times, and measured the changes under a layered eval
-          harness: deterministic gates, a model judge under a locked rubric that never grades its own family, and a
-          human calibration step. The results are on the app’s{" "}
-          <a href={LINKS.evals} target="_blank" rel="noopener noreferrer" className="link">
-            evals page
-          </a>
-          .
+          ’s business case, reading the research on mortgage lock-in to test whether a portable rate pays for the
+          lender.
         </p>
       </aside>
 
