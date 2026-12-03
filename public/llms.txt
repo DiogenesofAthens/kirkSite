@@ -2,7 +2,7 @@
 
 > Customer-facing solutions engineer for enterprise AI systems: discovery, architecture, evals, and security review. Los Angeles, with a lot of time in San Francisco and New York.
 
-I'm a customer-facing solutions engineer. I spent the last seven-plus years at Conga, a top-two Salesforce ISV, in the space between enterprise customers and the product: cross-vertical, with the most depth in financial services, tech, and health and life sciences. Before Conga, I spent six years at S&P Global, owning roadmap, pricing, and go-to-market for enterprise API and data-feed products, then managing a portfolio of investment banking and private equity clients.
+I'm a customer-facing solutions engineer. I spent the last seven-plus years at Conga, a top-two Salesforce ISV, in the space between enterprise customers and the product: cross-vertical, with the most depth in financial services, tech, and health and life sciences. Before Conga, I spent six years at S&P Global, owning pricing and go-to-market for enterprise API and data-feed products and gathering client feedback for the roadmap, then managing a portfolio of investment banking and private equity clients.
 
 ## Pages
 

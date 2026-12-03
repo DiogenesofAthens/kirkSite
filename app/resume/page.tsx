@@ -73,10 +73,10 @@ const EXPERIENCE: Employer[] = [
         when: "2012 – 2015",
         location: "New York, NY",
         description:
-          "Led product strategy for S&P’s API and data-feed platforms, delivering equity and debt capital markets data to some of the world’s largest financial institutions.",
+          "Owned pricing and go-to-market for S&P’s API and data-feed platforms, delivering equity and debt capital markets data to some of the world’s largest financial institutions.",
         bullets: [
           "Managed the enterprise delivery vehicle (FTP/API) for equity and debt capital markets data",
-          "Owned roadmap, pricing, and go-to-market execution in partnership with engineering",
+          "Gathered client feedback for the roadmap",
         ],
       },
       {

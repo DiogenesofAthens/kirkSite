@@ -68,8 +68,8 @@ export default function About() {
 
       <div className="prose-body">
         <p>
-          Before Conga, I spent six years at S&amp;P Global, owning roadmap, pricing, and go-to-market for enterprise
-          API and data-feed products, then managing a portfolio of investment banking and private equity clients. I
+          Before Conga, I spent six years at S&amp;P Global, owning pricing and go-to-market for enterprise API and
+          data-feed products and gathering client feedback for the roadmap, then managing a portfolio of investment banking and private equity clients. I
           hold a B.S. Cum Laude in Business Administration from USC Marshall.
         </p>
       </div>
