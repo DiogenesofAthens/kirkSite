@@ -45,7 +45,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "faretrader",
     name: "fareTrader",
-    status: "Demo, sample data",
+    status: "Live, dry run",
     since: "May 2026",
     stack: "Python, FastAPI, Playwright, SQLite",
     line: "An agent that watches Delta first-class fares and books the drop.",

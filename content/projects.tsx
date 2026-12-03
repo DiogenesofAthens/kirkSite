@@ -83,10 +83,15 @@ function FareTrader() {
         routes and date windows, booking automatically when prices drop below your threshold — using eCredits as
         zero-cost options on premium seats.
       </p>
+      <h2>Scanning</h2>
+      <p>
+        Fares come from Google Flights, filtered to seats sold and flown by Delta in the configured cabin, with Kayak
+        as a fallback. The public demo runs on a GitHub Actions schedule in dry run mode: real fares, no bookings.
+      </p>
       <h2>Booking</h2>
       <p>
-        Headless browser automation against delta.com — handles login, fare search, seat selection, and booking
-        confirmation with a configurable DRY_RUN mode for safe testing.
+        Headless browser automation against delta.com handles login, fare search, seat selection and booking
+        confirmation, with a DRY_RUN mode for safe testing.
       </p>
       <h2>Data</h2>
       <p>
