@@ -16,7 +16,7 @@ export default function Home() {
         </h1>
         <p className="mb-1.5 text-lg text-foreground sm:text-[19px]">Solutions Engineer · Enterprise AI Systems</p>
         <p className="mb-6 text-[17px] text-muted-foreground">Discovery, architecture, evals, and security review.</p>
-        <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
           <ContactLink className="link" />
           <a className="link" href={LINKS.github} target="_blank" rel="noopener noreferrer">
             GitHub
@@ -24,7 +24,7 @@ export default function Home() {
           <a className="link" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">
             LinkedIn
           </a>
-        </p>
+        </div>
       </section>
 
       <section className="pb-12">
