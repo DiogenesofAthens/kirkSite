@@ -64,7 +64,7 @@ const nextConfig = {
   // Keeps full-page prefetch. With true, links prefetch one shared shell per route, and the
   // project and post pages read params outside <Suspense>, so their content would load on click.
   // Adopting it means moving those reads behind Suspense and adding prefetch={true} on links to them
-  // (node_modules/next/dist/docs/01-app/02-guides/adopting-partial-prefetching.md). Next's next major
+  // (node_modules/next/dist/docs/app/guides/adopting-partial-prefetching.md). Next's next major
   // turns it on and removes this option.
   partialPrefetching: false,
 }
