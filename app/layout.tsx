@@ -40,9 +40,13 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/" },
   authors: [{ name: "Kirk Wessman", url: "https://kirkwessman.com" }],
-  // Listing icons here turns off Next's automatic tags for app/ icon files, so the apple icon is named too.
+  // Listing icons here turns off Next's automatic tags for app/ icon files, so favicon.ico and the apple icon are named too.
+  // sizes="32x32" on the .ico keeps browsers that read SVG on the SVG; the .ico is for everything else and for /favicon.ico requests.
   icons: {
-    icon: { url: "/images/favicon.svg", type: "image/svg+xml" },
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/images/favicon.svg", type: "image/svg+xml" },
+    ],
     apple: { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
   },
   openGraph: {
