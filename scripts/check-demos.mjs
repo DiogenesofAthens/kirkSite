@@ -19,6 +19,8 @@
  * Runs nightly via .github/workflows/demo-monitor.yml
  */
 
+import { checkResourXeConfig } from "./resourxe-config.mjs"
+
 const TIMEOUT_MS = 20_000
 const SITE = "https://kirkwessman.com"
 
@@ -45,10 +47,7 @@ const JSON_CHECKS = [
   {
     name: "ResourXe config",
     url: "https://resourxe.vercel.app/api/health",
-    check: (b) =>
-      b?.vast_configured === false || b?.watttime_configured === false
-        ? `missing credentials (vast ${b.vast_configured}, watttime ${b.watttime_configured})`
-        : null,
+    check: checkResourXeConfig,
   },
   {
     name: "ResourXe live query",

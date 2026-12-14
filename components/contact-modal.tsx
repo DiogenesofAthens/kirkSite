@@ -80,7 +80,8 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
     }
   }
 
-  async function handleSubmit(formData: FormData) {
+  async function handleSubmit(form: HTMLFormElement) {
+    const formData = new FormData(form)
     if (!sum || Number.parseInt(String(formData.get("captcha")), 10) !== sum.a + sum.b) {
       setStatus("error")
       setMessage("That sum isn't right. Try again.")
@@ -88,14 +89,14 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
     }
     formData.append("source", source)
     setStatus("sending")
-    try {
-      const result = await submitContactForm(formData)
-      setStatus(result.success ? "sent" : "error")
-      setMessage(result.message)
-    } catch {
-      setStatus("error")
-      setMessage("Something went wrong sending your message. Please try again.")
-    }
+    const result = await submitContactForm(formData).catch(() => ({
+      success: false,
+      message: "Something went wrong sending your message. Please try again.",
+    }))
+    // Closing unmounts the form. A reopened dialog owns a different draft.
+    if (formRef.current !== form) return
+    setStatus(result.success ? "sent" : "error")
+    setMessage(result.message)
   }
 
   return (
@@ -134,7 +135,7 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
               // wipe what the visitor typed when the captcha is wrong or the send fails.
               onSubmit={(e) => {
                 e.preventDefault()
-                handleSubmit(new FormData(e.currentTarget))
+                handleSubmit(e.currentTarget)
               }}
               className="space-y-4"
             >
