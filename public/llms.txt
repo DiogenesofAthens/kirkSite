@@ -23,8 +23,8 @@ I'm a customer-facing solutions engineer. I spent the last seven-plus years at C
 
 ## Writing
 
-- [The vicissitudes of agent building](https://kirkwessman.com/writing/ai-agent-mortgage-work)
-- [Layered eval of model providers against a mortgage lending use case](https://kirkwessman.com/writing/provider-swap-layered-eval)
+- [The vicissitudes of agent building](https://kirkwessman.com/writing/ai-agent-mortgage-work): What a first attempt at an AI agent for mortgage work taught me. A working agent is easy, a good one is hard, and building it found a bug in my non-AI code.
+- [Layered eval of model providers against a mortgage lending use case](https://kirkwessman.com/writing/provider-swap-layered-eval): A mortgage intake demo; 3 providers and layers of evaluation, with the attendant strengths and blind spots.
 
 ## Elsewhere
 

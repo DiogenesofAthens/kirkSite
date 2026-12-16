@@ -9,6 +9,7 @@ import { ScrollToTop } from "@/components/scroll-to-top"
 import { SiteNav } from "@/components/site-nav"
 import { SiteFooter } from "@/components/site-footer"
 import { LINKS } from "@/lib/projects"
+import { FEED_LINK } from "@/lib/site-meta"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 // Only the h1s use the serif, all at font-normal; one weight instead of the whole 400-900 variable font.
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://kirkwessman.com"),
   title: { default: title, template: "%s — Kirk Wessman" },
   description,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: FEED_LINK },
   authors: [{ name: "Kirk Wessman", url: "https://kirkwessman.com" }],
   // Listing icons here turns off Next's automatic tags for app/ icon files, so favicon.ico and the apple icon are named too.
   // sizes="32x32" on the .ico keeps browsers that read SVG on the SVG; the .ico is for everything else and for /favicon.ico requests.

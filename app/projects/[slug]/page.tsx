@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { PROJECTS, getNeighbors, getProject } from "@/lib/projects"
 import { PROJECT_BODIES } from "@/content/projects"
+import { FEED_LINK } from "@/lib/site-meta"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: project.name,
     description: project.line,
-    alternates: { canonical: `/projects/${project.slug}` },
+    alternates: { canonical: `/projects/${project.slug}`, types: FEED_LINK },
     openGraph: { title, description: project.line, url: `/projects/${project.slug}`, siteName: "Kirk Wessman", type: "website" },
     twitter: { card: "summary_large_image", title, description: project.line },
   }
