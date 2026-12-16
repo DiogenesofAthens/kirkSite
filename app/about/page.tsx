@@ -16,7 +16,8 @@ export default function About() {
             fill
             sizes="156px"
             className="object-cover object-top"
-            priority
+            loading="eager"
+            fetchPriority="high"
           />
         </div>
         <div>

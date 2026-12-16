@@ -11,7 +11,8 @@ import { SiteFooter } from "@/components/site-footer"
 import { LINKS } from "@/lib/projects"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-serif" })
+// Only the h1s use the serif, all at font-normal; one weight instead of the whole 400-900 variable font.
+const playfair = Playfair_Display({ subsets: ["latin"], weight: "400", variable: "--font-serif" })
 
 const title = "Kirk Wessman — Solutions Engineer, Enterprise AI Systems"
 const description =
