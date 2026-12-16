@@ -1,0 +1,22 @@
+# Monthly, grouped, so it's at most one pull request per ecosystem a month.
+# Major versions are left out on purpose: they get taken by hand when there's a reason
+# (security or end of life). Security fixes still come through Dependabot security updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
