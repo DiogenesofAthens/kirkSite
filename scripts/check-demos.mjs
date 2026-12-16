@@ -5,7 +5,7 @@
  * Checks what a visitor actually depends on, not just status codes: every page in
  * kirkwessman.com's sitemap, the share image, each project's live URL (with a
  * content check), ResourXe's real query, StatTrack's data, the fareTrader snapshot,
- * PortKey's evals, and whether the two remaining signup forms are configured.
+ * PortKey's evals, and whether the site's contact form and the two signup forms are configured.
  * Emails an alert when anything fails and exits 1 so the GitHub Actions run goes red.
  *
  * Alert transport, first available wins:
@@ -39,6 +39,11 @@ const PAGES = [
 
 // JSON endpoints. `check` gets the parsed body and returns an error string, or null when healthy.
 const JSON_CHECKS = [
+  {
+    name: "kirkwessman.com contact form configured",
+    url: `${SITE}/api/health`,
+    check: (b) => (b?.contact?.configured === true ? null : "RESEND_API_KEY is not set on the kirk-site project"),
+  },
   {
     name: "Save the State API",
     url: "https://save-the-state.vercel.app/api/health",
