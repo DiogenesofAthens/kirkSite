@@ -86,7 +86,9 @@ export async function submitContactForm(formData: FormData) {
   try {
     // Resend returns { data, error } instead of throwing on API errors.
     const { data, error } = await new Resend(apiKey).emails.send({
-      from: "Kirk Wessman Site <onboarding@resend.dev>",
+      // kirkwessman.com is verified in Resend (records on send., rsend. and resend._domainkey at NameSilo).
+      // Gmail stars these and files them under Primary (filter on this from address).
+      from: "Kirk Wessman Site <contact@kirkwessman.com>",
       to: "kwessman@gmail.com",
       replyTo: email,
       subject: `New contact form message from ${name.replace(/[\r\n]+/g, " ").slice(0, 80)}`,
