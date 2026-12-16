@@ -1,3 +1,5 @@
+import fs from "node:fs"
+
 /** Posts from the previous version of the site; each now redirects to /portfolio. */
 const RETIRED_POSTS = [
   "ai-hype",
@@ -15,8 +17,6 @@ const RETIRED_POSTS = [
   "universal-remote",
   "vibe-coding-with-claude",
 ]
-
-import fs from "node:fs"
 
 /**
  * Current project slugs, read from lib/projects.ts so this file can't fall behind it.
