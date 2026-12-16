@@ -2,8 +2,9 @@ name: Demo health monitor
 
 on:
   schedule:
-    # Nightly at 10:00 UTC (6am ET). GitHub often starts scheduled runs hours late.
-    - cron: "0 10 * * *"
+    # Nightly at 09:37 UTC (4:37am ET). Off the hour on purpose: GitHub delays runs scheduled
+    # at :00 the most. At "0 10" this started a median 9.5 hours late (Dec 2026).
+    - cron: "37 9 * * *"
   workflow_dispatch:
     inputs:
       force_failure:
@@ -11,14 +12,22 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+  actions: write # the keep-alive step below
+
+concurrency:
+  group: demo-monitor
+  cancel-in-progress: false
+
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -28,3 +37,12 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: kwessman@gmail.com
           FORCE_FAILURE: ${{ inputs.force_failure && '1' || '' }}
+
+      # GitHub switches off scheduled workflows in a public repo after 60 days without a push.
+      # Re-enabling the workflow through the API restarts that clock without a commit.
+      # Runs even when a check above failed.
+      - name: Keep the nightly schedule switched on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/demo-monitor.yml/enable"
