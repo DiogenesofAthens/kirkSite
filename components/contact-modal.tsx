@@ -12,10 +12,20 @@ interface ContactModalProps {
   source?: string
 }
 
-const pick = () => Math.floor(Math.random() * 10) + 1
+/** The fields a visitor types into. A backdrop click leaves the dialog open while any of them has text. */
+const FIELDS = ["name", "email", "company", "message"] as const
+type Draft = Partial<Record<(typeof FIELDS)[number], string>>
 
-/** The fields a visitor types into; a backdrop click leaves the dialog open while any of them has text. */
-const FIELDS = ["name", "email", "company", "message", "captcha"]
+function readDraft(form: HTMLFormElement | null) {
+  const draft: Draft = {}
+  for (const name of FIELDS) {
+    const field = form?.elements.namedItem(name)
+    if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && field.value !== "") {
+      draft[name] = field.value
+    }
+  }
+  return draft
+}
 
 const TABBABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -25,12 +35,13 @@ const labelClass = "mb-2 block text-xs text-muted-foreground"
 /**
  * A native modal <dialog>: showModal() makes the page behind it inert and closes it on Escape.
  * Every close goes through dialog.close(), so the dialog's close event is the one place that tells the parent.
+ * Escape, the close button and the backdrop all close it; an unsent draft comes back on the next open.
  */
 export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: ContactModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
-  const [sum, setSum] = useState<{ a: number; b: number } | null>(null)
+  const [draft, setDraft] = useState<Draft>({})
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
   const [message, setMessage] = useState("")
 
@@ -38,7 +49,6 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
     const dialog = dialogRef.current
     if (!dialog) return
     if (isOpen && !dialog.open) {
-      setSum({ a: pick(), b: pick() })
       dialog.showModal()
       nameRef.current?.focus()
     } else if (!isOpen && dialog.open) {
@@ -47,7 +57,9 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
   }, [isOpen])
 
   function handleClose() {
-    setSum(null)
+    // The form unmounts when the dialog closes, so keep what the visitor typed for the next open.
+    // A message that was sent, or is still sending, isn't a draft anymore: the next open starts empty.
+    setDraft(status === "idle" || status === "error" ? readDraft(formRef.current) : {})
     setStatus("idle")
     setMessage("")
     onClose()
@@ -56,12 +68,7 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
   // The panel fills the dialog box, so a click whose target is the dialog itself landed on the backdrop.
   function handleClick(e: MouseEvent<HTMLDialogElement>) {
     if (e.target !== e.currentTarget) return
-    const form = formRef.current
-    const hasText = FIELDS.some((name) => {
-      const field = form?.elements.namedItem(name)
-      return (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && field.value !== ""
-    })
-    if (!hasText) e.currentTarget.close()
+    if (Object.keys(readDraft(formRef.current)).length === 0) e.currentTarget.close()
   }
 
   // Keep Tab and Shift+Tab cycling inside the dialog.
@@ -82,11 +89,6 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
 
   async function handleSubmit(form: HTMLFormElement) {
     const formData = new FormData(form)
-    if (!sum || Number.parseInt(String(formData.get("captcha")), 10) !== sum.a + sum.b) {
-      setStatus("error")
-      setMessage("That sum isn't right. Try again.")
-      return
-    }
     formData.append("source", source)
     setStatus("sending")
     const result = await submitContactForm(formData).catch(() => ({
@@ -118,7 +120,8 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Close"
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              // A 44 px target around the 16 px icon; the negative margins keep the icon where it was.
+              className="-my-3 -mr-3.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
@@ -132,7 +135,7 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
             <form
               ref={formRef}
               // onSubmit, not action: React resets a form after its action runs, which would
-              // wipe what the visitor typed when the captcha is wrong or the send fails.
+              // wipe what the visitor typed when the send fails.
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSubmit(e.currentTarget)
@@ -152,6 +155,7 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
                   ref={nameRef}
                   id="contact-name"
                   name="name"
+                  defaultValue={draft.name}
                   placeholder="Name"
                   autoComplete="name"
                   required
@@ -166,6 +170,7 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
                 <Input
                   id="contact-email"
                   name="email"
+                  defaultValue={draft.email}
                   type="email"
                   placeholder="Email"
                   autoComplete="email"
@@ -181,6 +186,7 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
                 <Input
                   id="contact-company"
                   name="company"
+                  defaultValue={draft.company}
                   placeholder="Company (optional)"
                   autoComplete="organization"
                   maxLength={120}
@@ -194,26 +200,11 @@ export function ContactModal({ isOpen, onClose, source = "Contact Modal" }: Cont
                 <Textarea
                   id="contact-message"
                   name="message"
+                  defaultValue={draft.message}
                   placeholder="Message"
                   required
                   maxLength={5000}
                   rows={4}
-                  className="rounded-sm"
-                />
-              </div>
-              <div>
-                {/* Empty until the numbers are picked, so it never shows "0 + 0"; min-h keeps its line reserved. */}
-                <label htmlFor="contact-captcha" className={`${labelClass} min-h-4`}>
-                  {sum && `What is ${sum.a} + ${sum.b}?`}
-                </label>
-                <Input
-                  id="contact-captcha"
-                  name="captcha"
-                  type="number"
-                  inputMode="numeric"
-                  placeholder="Answer"
-                  autoComplete="off"
-                  required
                   className="rounded-sm"
                 />
               </div>

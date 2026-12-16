@@ -9,21 +9,44 @@ test.beforeEach(async ({ page }) => {
   await dialog.getByLabel("Message").fill("First message")
 })
 
-test("a wrong answer keeps the visitor's draft", async ({ page }) => {
+test("a failed send keeps the visitor's draft", async ({ page }) => {
+  // The test server runs without a Resend key, so a real send fails on the server.
   const dialog = page.getByRole("dialog")
-  await dialog.getByRole("spinbutton").fill("0")
   await dialog.getByRole("button", { name: "Send" }).click()
 
-  await expect(dialog.getByRole("alert")).toContainText("sum isn't right")
+  await expect(dialog.getByRole("alert")).toContainText("Something went wrong")
   await expect(dialog.getByLabel("Name")).toHaveValue("Test Visitor")
   await expect(dialog.getByLabel("Email")).toHaveValue("visitor@example.com")
   await expect(dialog.getByLabel("Message")).toHaveValue("First message")
 })
 
+test("there's no arithmetic question", async ({ page }) => {
+  await expect(page.getByRole("dialog").getByRole("spinbutton")).toHaveCount(0)
+})
+
+for (const [how, close] of [
+  ["Escape", (dialog: Locator) => dialog.press("Escape")],
+  ["the close button", (dialog: Locator) => dialog.getByRole("button", { name: "Close" }).click()],
+] as const) {
+  test(`closing with ${how} keeps the draft for the next open`, async ({ page }) => {
+    const dialog = page.getByRole("dialog")
+    await close(dialog)
+    await expect(dialog).toBeHidden()
+
+    await page.getByRole("main").getByRole("button", { name: "Contact" }).click()
+    await expect(dialog.getByLabel("Name")).toHaveValue("Test Visitor")
+    await expect(dialog.getByLabel("Email")).toHaveValue("visitor@example.com")
+    await expect(dialog.getByLabel("Message")).toHaveValue("First message")
+  })
+}
+
+test("the close button is at least 44 px square", async ({ page }) => {
+  const box = await page.getByRole("dialog").getByRole("button", { name: "Close" }).boundingBox()
+  expect(box?.width).toBeGreaterThanOrEqual(44)
+  expect(box?.height).toBeGreaterThanOrEqual(44)
+})
+
 async function prepareConfirmation(dialog: Locator) {
-  const question = await dialog.getByText(/What is \d+ \+ \d+\?/).innerText()
-  const [a, b] = question.match(/\d+/g)!.map(Number)
-  await dialog.getByRole("spinbutton").fill(String(a + b))
   // The honeypot returns the normal confirmation without sending mail.
   await dialog.locator('[name="website"]').fill("example.com")
 }
@@ -33,6 +56,18 @@ test("a confirmation appears in the dialog that sent the message", async ({ page
   await prepareConfirmation(dialog)
   await dialog.getByRole("button", { name: "Send" }).click()
   await expect(dialog.getByRole("status")).toContainText("Thank you for your message")
+})
+
+test("after a message is sent, the next open starts empty", async ({ page }) => {
+  const dialog = page.getByRole("dialog")
+  await prepareConfirmation(dialog)
+  await dialog.getByRole("button", { name: "Send" }).click()
+  await expect(dialog.getByRole("status")).toContainText("Thank you for your message")
+  await dialog.getByRole("button", { name: "Close" }).click()
+
+  await page.getByRole("main").getByRole("button", { name: "Contact" }).click()
+  await expect(dialog.getByLabel("Name")).toHaveValue("")
+  await expect(dialog.getByLabel("Message")).toHaveValue("")
 })
 
 test("a delayed confirmation cannot replace a reopened draft", async ({ page }) => {
