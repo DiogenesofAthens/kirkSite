@@ -71,10 +71,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className={`${inter.variable} ${playfair.variable} font-sans`}>
+        {/* First stop for Tab: hidden until focused, then shown over the nav's top left. */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:text-foreground focus:shadow-md"
+        >
+          Skip to content
+        </a>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <ScrollToTop />
           <SiteNav />
-          <main className="px-6 sm:px-8">
+          <main id="main" className="px-6 sm:px-8">
             <div className="mx-auto max-w-3xl">{children}</div>
           </main>
           <SiteFooter />

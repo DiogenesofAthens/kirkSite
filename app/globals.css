@@ -57,6 +57,11 @@
   * {
     @apply border-border;
   }
+  /* The nav is fixed (86px tall on phones, 64px from sm): keep in-page link targets and
+     keyboard focus from landing underneath it. */
+  html {
+    @apply scroll-pt-24 sm:scroll-pt-20;
+  }
   body {
     @apply bg-background text-foreground antialiased;
   }
