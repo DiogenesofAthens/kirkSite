@@ -4,7 +4,7 @@
  *
  * Checks what a visitor actually depends on, not just status codes: every page in
  * kirkwessman.com's sitemap, the share image, each project's live URL (with a
- * content check), ResourXe's real query, StatTrack's data, the fareTrader snapshot,
+ * content check), ResourXe's real query, StatTrack's data and how recent it is, the fareTrader snapshot,
  * PortKey's evals, and whether the site's contact form and the two signup forms are configured.
  * Emails an alert when anything fails and exits 1 so the GitHub Actions run goes red.
  *
@@ -20,6 +20,7 @@
  */
 
 import { checkResourXeConfig } from "./resourxe-config.mjs"
+import { checkStatTrackFreshness } from "./stattrack-freshness.mjs"
 
 const TIMEOUT_MS = 20_000
 const SITE = "https://kirkwessman.com"
@@ -66,6 +67,11 @@ const JSON_CHECKS = [
     name: "StatTrack data",
     url: "https://stattrack-sandy.vercel.app/data/scoring-leaders.json",
     check: (b) => ((Array.isArray(b) ? b.length : Object.keys(b ?? {}).length) > 0 ? null : "data file is empty"),
+  },
+  {
+    name: "StatTrack data freshness",
+    url: "https://stattrack-sandy.vercel.app/data/meta.json",
+    check: (b) => checkStatTrackFreshness(b),
   },
   {
     name: "re-open.us signup configured",
