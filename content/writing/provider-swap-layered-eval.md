@@ -15,7 +15,7 @@ tiles: 3 = providers | 8 = cases | 74 = blind grades | 148 = judge re-runs
 
 ## The premise
 
-The "Mortgage Maven" demo is a quick prototype mimicking the operations of the eponymous fictional mortgage fintech.
+The "Mortgage Maven" demo, part of my [PortKey](/projects/portkey) project, is a quick prototype mimicking the operations of the eponymous fictional mortgage fintech.
 
 The basic idea - Mortgage Maven's raison d'etre - is to address the endemic "mortgage lock-in" facing the country at the moment: a housing market somewhat frozen on both ends by buyers and sellers unable to port their existing low-interest notes onto a different, more suitable property. Mortgage Maven solves the collective action problem technologically - creating a network of lenders, patching together municipal, state and federal statutes, and the like.
 

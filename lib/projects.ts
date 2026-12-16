@@ -48,7 +48,7 @@ export const PROJECTS: Project[] = [
     status: "Live, dry run",
     since: "May 2026",
     stack: "Python, FastAPI, Playwright, SQLite",
-    line: "An agent that watches Delta first-class fares and books the drop.",
+    line: "An agent that watches Delta One fares and books the drop.",
     group: "projects",
     featured: true,
     links: [
@@ -76,7 +76,7 @@ export const PROJECTS: Project[] = [
     status: "Demo",
     since: "May 2026",
     stack: "Solidity, Hardhat, Express, SQLite, React",
-    line: "Land covenants on-chain, verifiable without a central authority.",
+    line: "A land covenant registry with an on-chain contract. The hosted demo runs without the chain.",
     group: "projects",
     featured: true,
     links: [
@@ -87,10 +87,10 @@ export const PROJECTS: Project[] = [
   {
     slug: "stattrack",
     name: "StatTrack",
-    status: "Static snapshot",
+    status: "Live",
     since: "April 2026",
-    stack: "Next.js, FastAPI, nba_api",
-    line: "NBA analytics, from raw API to interactive dashboard.",
+    stack: "Next.js, TypeScript, Chart.js · NBA.com stats",
+    line: "NBA scoring analytics, refreshed daily from NBA.com.",
     group: "projects",
     featured: false,
     links: [
