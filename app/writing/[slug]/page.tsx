@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const post = getPost(slug)
-  // Resolves the 404's own metadata (title, no canonical) instead of the home page's.
+  // next.config.mjs rewrites unknown slugs to the 404 page before this runs; this covers anything that slips past.
   if (!post) notFound()
   return {
     title: post.title,

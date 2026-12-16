@@ -16,8 +16,36 @@ const RETIRED_POSTS = [
   "vibe-coding-with-claude",
 ]
 
-/** Current project slugs (lib/projects.ts). Each page used to live under /portfolio/<slug>. */
-const PROJECT_SLUGS = ["portkey", "faretrader", "resourxe", "savethestate", "stattrack", "reopen", "pmp"]
+import fs from "node:fs"
+
+/**
+ * Current project slugs, read from lib/projects.ts so this file can't fall behind it.
+ * Each page used to live under /portfolio/<slug>.
+ */
+const PROJECT_SLUGS = [
+  ...fs
+    .readFileSync(new URL("./lib/projects.ts", import.meta.url), "utf8")
+    .matchAll(/^\s*slug:\s*["']([^"']+)["']/gm),
+].map((m) => m[1])
+if (PROJECT_SLUGS.length === 0) throw new Error("next.config.mjs: found no `slug:` entries in lib/projects.ts")
+
+/** Post slugs: content/writing/<slug>.md, skipping _-prefixed files as lib/writing.ts does. Drafts included. */
+const POST_SLUGS = fs
+  .readdirSync(new URL("./content/writing/", import.meta.url))
+  .filter((f) => f.endsWith(".md") && !f.startsWith("_"))
+  .map((f) => f.slice(0, -3))
+
+/**
+ * Matches one path segment that isn't any of `known`. Used to send unknown project and post
+ * slugs to the 404 page before the [slug] route renders: under Cache Components, notFound()
+ * thrown in that route's blocking render leaves an empty HTML shell (right status, no nav or
+ * text until JavaScript runs).
+ */
+function unknownSlug(known) {
+  if (known.length === 0) return "[^/]+"
+  const escaped = known.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+  return `(?!(?:${escaped.join("|")})$)[^/]+`
+}
 
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -57,6 +85,14 @@ const nextConfig = {
       { source: "/launchpad", destination: "/", permanent: true },
       { source: "/sales-playbook/:path*", destination: "/", permanent: true },
       { source: "/downloads/:path*", destination: "/", permanent: true },
+    ]
+  },
+  async rewrites() {
+    // An _-prefixed path can't match an app route (private folder), so these render
+    // app/not-found.tsx inside the root layout with a 404, as any unmatched URL does.
+    return [
+      { source: `/projects/:slug(${unknownSlug(PROJECT_SLUGS)})`, destination: "/_unknown-slug" },
+      { source: `/writing/:slug(${unknownSlug(POST_SLUGS)})`, destination: "/_unknown-slug" },
     ]
   },
   reactCompiler: true,
