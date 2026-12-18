@@ -5,7 +5,7 @@
  * Checks what a visitor actually depends on, not just status codes: every page in
  * kirkwessman.com's sitemap, the share image, each project's live URL (with a
  * content check), ResourXe's real query, StatTrack's data and how recent it is, the fareTrader snapshot,
- * PortKey's evals, and whether the site's contact form and the two signup forms are configured.
+ * PortKey's evals, and whether the site's contact form and the signup form are configured.
  * Emails an alert when anything fails and exits 1 so the GitHub Actions run goes red.
  *
  * Alert transport, first available wins:
@@ -34,7 +34,8 @@ const PAGES = [
   { name: "PortKey", url: "https://portkey-one.vercel.app/", expect: "PortKey" },
   { name: "PortKey evals", url: "https://portkey-one.vercel.app/evals", expect: "gate" },
   { name: "PortKey demo gate", url: "https://portkey-one.vercel.app/demo?provider=openai", expect: "access code" },
-  { name: "re-open.us", url: "https://www.reopen.us/", expect: "<html" },
+  // re-open.us is parked (Dec 18, 2026): every path serves a neutral page. Restore the old checks from git when it's unparked.
+  { name: "re-open.us (parked)", url: "https://www.reopen.us/", expect: "This site is being updated" },
   { name: "Prince of Mulberry", url: "https://www.princeofmulberry.com/", expect: "Prince of Mulberry" },
 ]
 
@@ -74,11 +75,6 @@ const JSON_CHECKS = [
     check: (b) => checkStatTrackFreshness(b),
   },
   {
-    name: "re-open.us signup configured",
-    url: "https://www.reopen.us/api/health",
-    check: (b) => (b?.subscribe?.configured === true ? null : "RESEND_API_KEY is not set on the reopen project"),
-  },
-  {
     name: "Prince of Mulberry signup configured",
     url: "https://www.princeofmulberry.com/api/health",
     check: (b) => (b?.subscribe?.configured === true ? null : "the Resend key is not set on the pmp project"),
@@ -88,7 +84,6 @@ const JSON_CHECKS = [
 // Signup endpoints that remain: POSTing an invalid email must return 400.
 // Proves the route exists and validates without sending any email.
 const SIGNUP_ENDPOINTS = [
-  { name: "re-open.us subscribe API", url: "https://www.reopen.us/api/subscribe" },
   { name: "Prince of Mulberry subscribe API", url: "https://www.princeofmulberry.com/api/subscribe" },
 ]
 
