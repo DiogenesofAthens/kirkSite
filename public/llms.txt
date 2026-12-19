@@ -18,7 +18,6 @@ I'm a customer-facing solutions engineer. I spent the last seven-plus years at C
 - [ResourXe](https://kirkwessman.com/projects/resourxe) (live): Routes GPU workloads to the cheapest compute, the greenest, or a blend.
 - [Save the State](https://kirkwessman.com/projects/savethestate) (demo): A land covenant registry with an on-chain contract. The hosted demo runs without the chain.
 - [StatTrack](https://kirkwessman.com/projects/stattrack) (live): NBA scoring analytics, refreshed daily from NBA.com.
-- [re-open.us](https://kirkwessman.com/projects/reopen) (live): Civic engagement landing page challenging political apathy and calling for renewed democratic participation.
 - [Prince of Mulberry](https://kirkwessman.com/projects/pmp) (live): Coming soon page for a Nolita-based film production company.
 
 ## Writing

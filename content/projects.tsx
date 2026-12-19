@@ -185,22 +185,6 @@ function StatTrack() {
   )
 }
 
-function Reopen() {
-  return (
-    <>
-      <p>
-        A civic engagement landing page challenging political apathy and calling for a renewed commitment to
-        democratic participation. Built as a fully static Next.js site with a canvas-animated waving flag.
-      </p>
-      <h2>Flag</h2>
-      <p>
-        Custom American flag animation rendered column by column with sine-wave physics — pinned at the staff, free
-        at the fly. No animation libraries; pure browser APIs.
-      </p>
-    </>
-  )
-}
-
 function PrinceOfMulberry() {
   return (
     <>
@@ -224,6 +208,5 @@ export const PROJECT_BODIES: Record<string, ComponentType> = {
   resourxe: ResourXe,
   savethestate: SaveTheState,
   stattrack: StatTrack,
-  reopen: Reopen,
   pmp: PrinceOfMulberry,
 }

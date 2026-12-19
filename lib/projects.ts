@@ -99,20 +99,6 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    slug: "reopen",
-    name: "re-open.us",
-    status: "Live",
-    since: "May 2026",
-    stack: "Next.js static export, Canvas API",
-    line: "Civic engagement landing page challenging political apathy and calling for renewed democratic participation.",
-    group: "also",
-    featured: false,
-    links: [
-      { label: "Site", href: "https://reopen.us" },
-      { label: "Code", href: "https://github.com/DiogenesofAthens/reopen" },
-    ],
-  },
-  {
     slug: "pmp",
     name: "Prince of Mulberry",
     status: "Live",
