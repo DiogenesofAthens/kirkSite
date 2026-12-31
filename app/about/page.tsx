@@ -47,29 +47,6 @@ export default function About() {
           through the whole dev cycle: architecture, API and data design, code review, and cloud deployment. They’re
           on the <Link href="/portfolio">Portfolio</Link> page.
         </p>
-      </div>
-
-      <aside className="my-8 max-w-[40rem] border-l-2 border-foreground py-0.5 pl-5">
-        <p className="label mb-2">Now · Dec 2026</p>
-        <p className="text-[17px] leading-[1.7] text-body sm:text-lg">
-          I’ve written up two builds:{" "}
-          <Link href="/writing/provider-swap-layered-eval" className="link">
-            what my eval harness caught and missed
-          </Link>{" "}
-          across three model providers, and{" "}
-          <Link href="/writing/ai-agent-mortgage-work" className="link">
-            an agent built from scratch
-          </Link>{" "}
-          for back-office mortgage work. Lately I’ve turned to{" "}
-          <Link href="/projects/portkey" className="link">
-            PortKey
-          </Link>
-          ’s business case, reading the research on mortgage lock-in to test whether a portable rate pays for the
-          lender.
-        </p>
-      </aside>
-
-      <div className="prose-body">
         <p>
           Before Conga, I spent six years at S&amp;P Global, owning pricing and go-to-market for enterprise API and
           data-feed products and gathering client feedback for the roadmap, then managing a portfolio of investment banking and private equity clients. I
